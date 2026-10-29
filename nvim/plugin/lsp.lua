@@ -140,7 +140,10 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 		for server, config in pairs(lsp_list) do
 			config.capabilities = blink.get_lsp_capabilities(config.capabilities)
 			config.on_attach = on_attach
-			config.cmd = { vim.trim(vim.fn.system("xcrun -f sourcekit-lsp")) }
+
+			if server == "sourcekit" then
+				config.cmd = { vim.trim(vim.fn.system("xcrun -f sourcekit-lsp")) }
+			end
 
 			vim.lsp.config(server, config)
 			vim.lsp.enable(server)
@@ -154,9 +157,15 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 		local status, conform = pcall(require, "conform")
 		if status then
 			conform.setup({
+				formatters = {
+					swift_format = {
+						stdin = false,
+						args = { "$FILENAME", "--in-place" },
+					},
+				},
 				formatters_by_ft = {
 					lua = { "stylua" },
-					swift = { "swiftformat" },
+					swift = { "swift_format" },
 				},
 				format_on_save = {
 					timeout_ms = 500,
