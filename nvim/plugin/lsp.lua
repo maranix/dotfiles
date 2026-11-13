@@ -1,6 +1,25 @@
 local version = vim.version
 
-local lsp_list = { lua_ls = {}, dartls = {}, tsgo = {}, sourcekit = {} }
+local lsp_list = {
+	lua_ls = {},
+	dartls = {},
+	tsc = {},
+	sourcekit = {},
+	basedpyright = {
+		settings = {
+			basedpyright = {
+				-- Let Ruff handle import sorting
+				disableOrganizeImports = true,
+			},
+			python = {
+				analysis = {
+					ignore = { "*" },
+				},
+			},
+		},
+	},
+	ruff = {},
+}
 
 vim.pack.add({
 	-- Mason --
@@ -63,6 +82,8 @@ vim.pack.add({
 vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 	once = true,
 	callback = function()
+		require("mason").setup()
+
 		-- Schedule Mason to run without blocking the UI
 		vim.schedule(function()
 			local langs = vim.tbl_filter(function(name)
@@ -73,7 +94,6 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 				return true
 			end, vim.tbl_keys(lsp_list))
 
-			require("mason").setup()
 			require("mason-lspconfig").setup({
 				ensure_installed = langs,
 			})
@@ -115,7 +135,11 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 			},
 		})
 
-		local on_attach = function(_, bufnr)
+		local on_attach = function(client, bufnr)
+			if client.name == "ruff" then
+				client.server_capabilities.hoverProvider = false
+			end
+
 			local opts = { noremap = true, silent = true, buf = bufnr }
 
 			vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -132,17 +156,21 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 			vim.keymap.set("n", "[d", function()
 				vim.diagnostic.jump({ count = -1 })
 			end, opts)
-			vim.keymap.set("n", "[d", function()
+			vim.keymap.set("n", "]d", function()
 				vim.diagnostic.jump({ count = 1 })
 			end, opts)
 		end
+
+		local sourcekit_exec_path =
+			"/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/sourcekit-lsp"
+		local sourcekit_bin = vim.fn.executable(sourcekit_exec_path) == 1 and sourcekit_exec_path or "sourcekit-lsp"
 
 		for server, config in pairs(lsp_list) do
 			config.capabilities = blink.get_lsp_capabilities(config.capabilities)
 			config.on_attach = on_attach
 
 			if server == "sourcekit" then
-				config.cmd = { vim.trim(vim.fn.system("xcrun -f sourcekit-lsp")) }
+				config.cmd = { sourcekit_bin }
 			end
 
 			vim.lsp.config(server, config)
@@ -166,6 +194,14 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 				formatters_by_ft = {
 					lua = { "stylua" },
 					swift = { "swift_format" },
+					python = {
+						-- To fix auto-fixable lint errors.
+						"ruff_fix",
+						-- To run the Ruff formatter.
+						"ruff_format",
+						-- To organize the imports.
+						"ruff_organize_imports",
+					},
 				},
 				format_on_save = {
 					timeout_ms = 500,
