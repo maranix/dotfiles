@@ -9,7 +9,6 @@ neovim = "stable"
 opencode = { version = "latest", allow_builds = ["@opencode/cli"] }
 ripgrep = "latest"
 sqlite = "latest"
-tmux = "latest"
 uv = "latest"
 xcodegen = "latest"
 
