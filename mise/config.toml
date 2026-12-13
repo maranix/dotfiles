@@ -1,12 +1,13 @@
 [tools]
+agy = "latest"
+fd = "latest"
+flutter = "latest"
 fzf = "latest"
 gh = "latest"
-"github:pnpm/pnpm" = "12.3.4"
-"github:sharkdp/fd" = "10.5.0"
 go = "latest"
 java = "temurin-17"
 neovim = "stable"
-opencode = { version = "latest", allow_builds = ["@opencode/cli"] }
+pnpm = "latest"
 ripgrep = "latest"
 sqlite = "latest"
 uv = "latest"
