@@ -1,5 +1,6 @@
 [tools]
 agy = "latest"
+android-cli = "latest"
 fd = "latest"
 flutter = "latest"
 fzf = "latest"
@@ -11,6 +12,7 @@ pnpm = "latest"
 ripgrep = "latest"
 sqlite = "latest"
 uv = "latest"
+viteplus = "latest"
 xcodegen = "latest"
 
 [settings.self_update]
